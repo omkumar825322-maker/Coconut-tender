@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coconutender - Fresh Coconut</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f8f1;
+ color:#263b29;
+}
+header{
+ background:#176b38;
+ color:white;
+ text-align:center;
+ padding:25px 12px;
+}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.container{
+ max-width:480px;
+ margin:20px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:15px;
+ box-shadow:0 3px 12px #0001;
+ margin-bottom:15px;
+}
+h2{font-size:19px;margin-top:0}
+label{
+ display:block;
+ margin:13px 0 6px;
+ font-weight:bold;
+}
+input,select{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccc;
+ border-radius:8px;
+ font-size:16px;
+}
+.product{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:12px 0;
+ border-bottom:1px solid #eee;
+}
+.product input{
+ width:85px;
+}
+.total{
+ background:#e5f4e7;
+ padding:16px;
+ border-radius:10px;
+ font-size:20px;
+ font-weight:bold;
+ text-align:center;
+}
+button{
+ width:100%;
+ border:0;
+ padding:15px;
+ background:#176b38;
+ color:white;
+ font-size:17px;
+ border-radius:9px;
+ margin-top:15px;
+ cursor:pointer;
+ font-weight:bold;
+}
+.secondary{
+ background:#65756a;
+}
+.upi-box{
+ display:none;
+ text-align:center;
+ background:#f8fbf8;
+ border:1.5px dashed #176b38;
+ border-radius:12px;
+ padding:15px;
+ margin-top:15px;
+}
+.upi-box img{
+ width:190px;
+ height:190px;
+ margin:10px auto;
+ display:block;
+ border-radius:8px;
+ background:white;
+ padding:6px;
+ border:1px solid #ddd;
+}
+.pay-btn{
+ display:inline-block;
+ width:100%;
+ background:#1a73e8;
+ color:white;
+ text-decoration:none;
+ padding:13px;
+ border-radius:8px;
+ font-weight:bold;
+ font-size:16px;
+ margin-top:8px;
+}
+#message{
+ text-align:center;
+ padding:12px;
+ font-weight:bold;
+}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🥥 Coconutender</h1>
+<p>Fresh Tender Coconut | Home Delivery</p>
+<p>आपका स्वागत है!</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>🥥 अपना नारियल चुनें</h2>
+
+<div class="product">
+<div>
+<strong>नारियल ₹80 वाला</strong>
+<p>₹80 प्रति पीस</p>
+</div>
+<input type="number" id="qty80" min="0" value="0">
+</div>
+
+<div class="product">
+<div>
+<strong>नारियल ₹90 वाला</strong>
+<p>₹90 प्रति पीस</p>
+</div>
+<input type="number" id="qty90" min="0" value="0">
+</div>
+
+<br>
+<div class="total">
+कुल राशि: ₹<span id="total">0</span>
+</div>
+<p style="text-align:center;color:green">
+🚚 Home Delivery FREE
+</p>
+</div>
+
+<div class="card">
+<h2>📍 डिलीवरी की जानकारी</h2>
+
+<div id="profileInfo" style="display:none">
+<p id="welcome" style="font-weight:bold;font-size:17px;margin-bottom:5px;"></p>
+<p id="savedMobile" style="margin:4px 0;color:#444;"></p>
+<p id="savedAddress" style="margin:4px 0;color:#444;"></p>
+<button type="button" class="secondary" onclick="changeDetails()">पता बदलें</button>
+</div>
+
+<div id="details">
+<label>आपका नाम</label>
+<input id="name" placeholder="अपना नाम लिखें">
+
+<label>मोबाइल नंबर</label>
+<input id="mobile" type="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+
+<label>पूरा पता और फ्लैट नंबर</label>
+<input id="address" placeholder="घर नंबर, बिल्डिंग, इलाका">
+</div>
+
+<label>डिलीवरी का समय</label>
+<select id="deliveryTime">
+<option value="">समय चुनें</option>
+<option>सुबह 5 बजे से 6 बजे</option>
+<option>सुबह 6 बजे से 7 बजे</option>
+</select>
+
+<label>पेमेंट का तरीका</label>
+<select id="paymentMethod">
+<option value="Cash on Delivery">Cash on Delivery (डिलीवरी पर नकद)</option>
+<option value="Online UPI (GPay)">Online UPI / GPay (अभी पे करें)</option>
+</select>
+
+<div id="upiBox" class="upi-box">
+<div style="font-weight:bold;color:#176b38;font-size:16px;">Scan & Pay ₹<span id="upiAmountText">0</span></div>
+<div style="font-size:13px;color:#555;margin-top:3px;">UPI ID: Deepak825322-2@okaxis</div>
+<img id="qrImage" src="" alt="GPay QR Code">
+<a id="upiDeepLink" href="#" class="pay-btn">📱 GPay / UPI App से पे करें</a>
+<p style="font-size:12px;color:#666;margin:10px 0 0;">पेमेंट करने के बाद नीचे <b>"ऑर्डर कन्फर्म करें"</b> बटन ज़रूर दबाएँ।</p>
+</div>
+
+<button id="orderBtn" onclick="placeOrder()">
+ऑर्डर कन्फर्म करें
+</button>
+
+<div id="message"></div>
+</div>
+
+</div>
+
+<footer>
+Coconutender.store<br>
+Fresh Coconut at Your Doorstep 🥥
+</footer>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbxLwq8Ssz08OCU3XDC1sR16Ti0IeC3xawmwemxa6nprTA53BQ60vrEEHCXXQMZt1kw/exec";
+const UPI_ID = "Deepak825322-2@okaxis";
+const PAYEE_NAME = "Coconutender";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBqb9c4l0aMKnZJTAALV0XG8Yuxfdrpt0g",
+  authDomain: "coconut-tender.firebaseapp.com",
+  projectId: "coconut-tender",
+  storageBucket: "coconut-tender.firebasestorage.app",
+  messagingSenderId: "106578734865",
+  appId: "1:106578734865:web:a3de23e13e01e3f69126b0"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentUser = null;
+
+const qty80 = document.getElementById("qty80");
+const qty90 = document.getElementById("qty90");
+const paymentMethod = document.getElementById("paymentMethod");
+
+function updateUPIBox(total) {
+  const upiBox = document.getElementById("upiBox");
+  if (paymentMethod.value === "Online UPI (GPay)" && total > 0) {
+    upiBox.style.display = "block";
+    document.getElementById("upiAmountText").textContent = total;
+    const upiUri = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${total}&cu=INR&tn=${encodeURIComponent("Coconutender Order")}`;
+    document.getElementById("upiDeepLink").href = upiUri;
+    document.getElementById("qrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiUri)}`;
+  } else {
+    upiBox.style.display = "none";
+  }
+}
+
+function calculate(){
+  let a = Math.max(0, Number(qty80.value) || 0);
+  let b = Math.max(0, Number(qty90.value) || 0);
+  let total = (a * 80) + (b * 90);
+  document.getElementById("total").textContent = total;
+  updateUPIBox(total);
+}
+
+qty80.addEventListener("input", calculate);
+qty90.addEventListener("input", calculate);
+paymentMethod.addEventListener("change", calculate);
+
+function showSavedProfile(name, mobile, address) {
+  document.getElementById("name").value = name;
+  document.getElementById("mobile").value = mobile;
+  document.getElementById("address").value = address;
+
+  document.getElementById("details").style.display = "none";
+  document.getElementById("profileInfo").style.display = "block";
+
+  document.getElementById("welcome").textContent = "नमस्ते " + name + " जी!";
+  document.getElementById("savedMobile").textContent = "मोबाइल: " + mobile;
+  document.getElementById("savedAddress").textContent = "पता: " + address;
+}
+
+function loadLocalProfile() {
+  const saved = localStorage.getItem("coconutender_customer");
+  if (saved) {
+    try {
+      const p = JSON.parse(saved);
+      if (p.name && p.mobile && p.address) {
+        showSavedProfile(p.name, p.mobile, p.address);
+      }
+    } catch (e) {}
+  }
+}
+
+loadLocalProfile();
+
+async function startApp(){
+  try{
+    await signInAnonymously(auth);
+  }catch(error){
+    console.log("Auth error:", error.message);
+  }
+}
+
+onAuthStateChanged(auth, async(user)=>{
+  if(!user) return;
+  currentUser = user;
+
+  if (!localStorage.getItem("coconutender_customer")) {
+    try{
+      const ref = doc(db, "customers", user.uid);
+      const snap = await getDoc(ref);
+      if(snap.exists()){
+        const oldProfile = snap.data();
+        if (oldProfile.name && oldProfile.mobile && oldProfile.address) {
+          localStorage.setItem("coconutender_customer", JSON.stringify(oldProfile));
+          showSavedProfile(oldProfile.name, oldProfile.mobile, oldProfile.address);
+        }
+      }
+    }catch(error){}
+  }
+});
+
+window.changeDetails = function(){
+  document.getElementById("details").style.display = "block";
+  document.getElementById("profileInfo").style.display = "none";
+};
+
+window.placeOrder = async function(){
+  const name = document.getElementById("name").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const address = document.getElementById("address").value.trim();
+  const time = document.getElementById("deliveryTime").value;
+  const selectedPayment = paymentMethod.value;
+
+  const a = Math.max(0, Number(qty80.value) || 0);
+  const b = Math.max(0, Number(qty90.value) || 0);
+  const total = a * 80 + b * 90;
+
+  const msg = document.getElementById("message");
+  const btn = document.getElementById("orderBtn");
+
+  if(!name || !address || !/^[6-9]\d{9}$/.test(mobile)){
+    msg.style.color = "red";
+    msg.textContent = "कृपया सही नाम, 10 अंकों का मोबाइल नंबर और पूरा पता भरें।";
+    return;
+  }
+
+  if(a + b === 0){
+    msg.style.color = "red";
+    msg.textContent = "कम से कम एक नारियल चुनें।";
+    return;
+  }
+
+  if(!time){
+    msg.style.color = "red";
+    msg.textContent = "डिलीवरी का समय चुनें।";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "ऑर्डर सेव हो रहा है...";
+  msg.textContent = "";
+
+  localStorage.setItem("coconutender_customer", JSON.stringify({
+    name: name,
+    mobile: mobile,
+    address: address
+  }));
+
+  try {
+    await fetch(GOOGLE_SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain"
+      },
+      body: JSON.stringify({
+        name: name,
+        mobile: mobile,
+        flat: "",
+        address: address,
+        qty80: a,
+        qty90: b,
+        total: total,
+        deliveryTime: time,
+        paymentMethod: selectedPayment
+      })
+    });
+
+    if (currentUser) {
+      setDoc(doc(db, "customers", currentUser.uid), {
+        name: name,
+        mobile: mobile,
+        address: address
+      }).catch(()=>{});
+
+      addDoc(collection(db, "orders"), {
+        customerId: currentUser.uid,
+        customerName: name,
+        mobile: mobile,
+        address: address,
+        quantity80: a,
+        quantity90: b,
+        total: total,
+        deliveryTime: time,
+        paymentMethod: selectedPayment,
+        deliveryCharge: 0,
+        status: "New",
+        createdAt: serverTimestamp()
+      }).catch(()=>{});
+    }
+
+    msg.style.color = "green";
+    msg.textContent = "🎉 आपका ऑर्डर सफलतापूर्वक दर्ज हो गया!";
+
+    showSavedProfile(name, mobile, address);
+    qty80.value = 0;
+    qty90.value = 0;
+    calculate();
+
+  } catch(error) {
+    msg.style.color = "red";
+    msg.textContent = "ऑर्डर भेजने में समस्या आई: " + error.message;
+  }
+
+  btn.disabled = false;
+  btn.textContent = "ऑर्डर कन्फर्म करें";
+};
+
+startApp();
+
+</script>
+</body>
+</html>
